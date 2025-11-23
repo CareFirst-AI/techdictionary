@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Dictionary - Vercel vs Netlify Terms</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #000 0%, #434343 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .search-box {
+            margin: 30px 40px;
+            position: relative;
+        }
+        
+        #searchInput {
+            width: 100%;
+            padding: 15px 50px 15px 20px;
+            font-size: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 50px;
+            transition: all 0.3s;
+        }
+        
+        #searchInput:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .search-icon {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            font-size: 20px;
+        }
+        
+        .alphabet-nav {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            padding: 20px 40px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .alphabet-nav button {
+            padding: 8px 12px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .alphabet-nav button:hover,
+        .alphabet-nav button.active {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .dictionary {
+            padding: 40px;
+        }
+        
+        .letter-section {
+            margin-bottom: 40px;
+        }
+        
+        .letter-header {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .term-card {
+            background: #f8f9ff;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s;
+        }
+        
+        .term-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .term-title {
+            font-size: 1.4em;
+            font-weight: 700;
+            color: #000;
+            margin-bottom: 10px;
+        }
+        
+        .term-definition {
+            color: #555;
+            line-height: 1.8;
+        }
+        
+        .term-category {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            margin-top: 10px;
+            font-weight: 600;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+            font-size: 1.2em;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .alphabet-nav {
+                gap: 5px;
+                padding: 15px 20px;
+            }
+            
+            .alphabet-nav button {
+                padding: 6px 10px;
+                font-size: 0.9em;
+            }
+            
+            .dictionary {
+                padding: 20px;
+            }
+            
+            .letter-header {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 Tech Dictionary</h1>
+            <p class="subtitle">Complete glossary from Vercel vs Netlify comparison</p>
+        </header>
+        
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search terms...">
+            <span class="search-icon">🔍</span>
+        </div>
+        
+        <div class="alphabet-nav" id="alphabetNav"></div>
+        
+        <div class="dictionary" id="dictionary"></div>
+        
+        <div class="no-results hidden" id="noResults">
+            No terms found matching your search.
+        </div>
+    </div>
+    
+    <script>
+        const dictionary = {
+            "A/B Testing": {
+                definition: "A method of comparing two versions of a webpage or app to determine which performs better by showing different variants to users.",
+                category: "Testing"
+            },
+            "Agnostic": {
+                definition: "Not dependent on or tied to a specific framework, technology, or platform; flexible and universal in application.",
+                category: "General"
+            },
+            "Analytics": {
+                definition: "Tools and services that collect, measure, and analyze website traffic and user behavior data.",
+                category: "Monitoring"
+            },
+            "Angular": {
+                definition: "A TypeScript-based open-source web application framework led by Google for building single-page applications.",
+                category: "Framework"
+            },
+            "API (Application Programming Interface)": {
+                definition: "A set of protocols and tools that allows different software applications to communicate with each other.",
+                category: "Development"
+            },
+            "Assets": {
+                definition: "Static files such as images, CSS, JavaScript, fonts, and other resources used in a website.",
+                category: "Web Development"
+            },
+            "Atomic Deploys": {
+                definition: "Deployment method where all files are uploaded and activated simultaneously, ensuring consistency and preventing partial updates.",
+                category: "Deployment"
+            },
+            "Auth/Authentication": {
+                definition: "The process of verifying the identity of a user or system before granting access to resources.",
+                category: "Security"
+            },
+            "Auto SSL": {
+                definition: "Automatic provisioning and renewal of SSL/TLS certificates for secure HTTPS connections without manual intervention.",
+                category: "Security"
+            },
+            "AWS Lambda": {
+                definition: "Amazon's serverless computing service that runs code in response to events without managing servers.",
+                category: "Cloud Service"
+            },
+            "Bandwidth": {
+                definition: "The amount of data that can be transferred between a website and its users within a specific time period.",
+                category: "Infrastructure"
+            },
+            "Branch": {
+                definition: "A parallel version of code in version control systems, allowing development work without affecting the main codebase.",
+                category: "Version Control"
+            },
+            "Build Cache": {
+                definition: "Stored results from previous builds that can be reused to speed up subsequent build processes.",
+                category: "Build System"
+            },
+            "Build Minutes": {
+                definition: "The amount of time allocated for compiling and building projects on a platform, often limited in free tiers.",
+                category: "Resource Limits"
+            },
+            "Build System": {
+                definition: "Automated tools and processes that compile source code into executable applications or websites.",
+                category: "Development"
+            },
+            "CDN (Content Delivery Network)": {
+                definition: "A distributed network of servers that delivers web content to users based on their geographic location for faster loading.",
+                category: "Infrastructure"
+            },
+            "CI/CD (Continuous Integration/Continuous Deployment)": {
+                definition: "Automated practices for frequently integrating code changes and deploying them to production environments.",
+                category: "DevOps"
+            },
+            "CLI (Command Line Interface)": {
+                definition: "Text-based interface for interacting with software through typed commands rather than graphical elements.",
+                category: "Tools"
+            },
+            "CMS (Content Management System)": {
+                definition: "Software that enables users to create, manage, and modify website content without specialized technical knowledge.",
+                category: "Content Management"
+            },
+            "Comments": {
+                definition: "Collaborative feature allowing team members to provide feedback and annotations on deployments or code.",
+                category: "Collaboration"
+            },
+            "Contentful": {
+                definition: "A headless CMS platform that provides content infrastructure for digital products via APIs.",
+                category: "CMS Platform"
+            },
+            "Decap CMS": {
+                definition: "An open-source Git-based content management system (formerly Netlify CMS) for static site generators.",
+                category: "CMS Platform"
+            },
+            "Deno": {
+                definition: "A modern, secure runtime for JavaScript and TypeScript, created by Node.js's original developer.",
+                category: "Runtime"
+            },
+            "Deploy": {
+                definition: "The process of making a website or application available on a server for public access.",
+                category: "Deployment"
+            },
+            "Deploy Preview": {
+                definition: "Temporary environment created for each code change, allowing testing before merging to production.",
+                category: "Testing"
+            },
+            "Developer Experience (DX)": {
+                definition: "The overall experience and ease of use that developers have when using tools, platforms, or frameworks.",
+                category: "Development"
+            },
+            "DNS (Domain Name System)": {
+                definition: "System that translates human-readable domain names into IP addresses that computers use to identify each other.",
+                category: "Networking"
+            },
+            "Domain": {
+                definition: "The web address (URL) used to access a website, such as example.com.",
+                category: "Web"
+            },
+            "Dynamic Content": {
+                definition: "Web content that changes based on user interactions, database queries, or real-time data.",
+                category: "Content"
+            },
+            "Edge Computing": {
+                definition: "Processing data closer to users' geographic locations rather than centralized data centers for lower latency.",
+                category: "Infrastructure"
+            },
+            "Edge Functions": {
+                definition: "Serverless functions that run at the edge of the network, near users, for ultra-low latency responses.",
+                category: "Serverless"
+            },
+            "Edge Middleware": {
+                definition: "Code that runs at the edge network before a request is processed, enabling dynamic routing and logic.",
+                category: "Edge Computing"
+            },
+            "Edge Network": {
+                definition: "Distributed infrastructure located closer to end users for faster content delivery and processing.",
+                category: "Infrastructure"
+            },
+            "11ty (Eleventy)": {
+                definition: "A simple and flexible static site generator written in JavaScript with minimal configuration required.",
+                category: "Static Site Generator"
+            },
+            "Encrypted": {
+                definition: "Data that has been converted into a coded format to prevent unauthorized access.",
+                category: "Security"
+            },
+            "Environment Variables": {
+                definition: "Configuration values stored outside source code, used to manage settings across different deployment environments.",
+                category: "Configuration"
+            },
+            "Form Handling": {
+                definition: "Processing and management of HTML form submissions, including data validation and spam protection.",
+                category: "Web Features"
+            },
+            "Framework": {
+                definition: "A pre-built structure and set of tools that provides a foundation for developing applications.",
+                category: "Development"
+            },
+            "Free Tier": {
+                definition: "Basic service level offered at no cost with limited features or usage allowances.",
+                category: "Pricing"
+            },
+            "Git": {
+                definition: "Distributed version control system for tracking changes in source code during software development.",
+                category: "Version Control"
+            },
+            "Git-based": {
+                definition: "Systems or workflows that use Git as the primary method for managing and deploying content or code.",
+                category: "Workflow"
+            },
+            "Global": {
+                definition: "Distributed across multiple geographic locations worldwide for improved performance and availability.",
+                category: "Infrastructure"
+            },
+            "Hugo": {
+                definition: "Fast static site generator written in Go, popular for blogs and documentation sites.",
+                category: "Static Site Generator"
+            },
+            "Identity": {
+                definition: "User authentication and management system for handling login, registration, and user data.",
+                category: "Authentication"
+            },
+            "Image Optimization": {
+                definition: "Automatic processing of images to reduce file size and improve loading times while maintaining quality.",
+                category: "Performance"
+            },
+            "Instant Rollback": {
+                definition: "Ability to immediately revert to a previous deployment version if issues are detected.",
+                category: "Deployment"
+            },
+            "Integration": {
+                definition: "Connection between different services or tools that allows them to work together seamlessly.",
+                category: "Development"
+            },
+            "ISR (Incremental Static Regeneration)": {
+                definition: "Next.js feature that allows updating static pages after build time without rebuilding the entire site.",
+                category: "Rendering"
+            },
+            "JAMstack": {
+                definition: "Modern web architecture based on JavaScript, APIs, and Markup for building fast and secure sites.",
+                category: "Architecture"
+            },
+            "Jekyll": {
+                definition: "Static site generator written in Ruby, commonly used for GitHub Pages and blogs.",
+                category: "Static Site Generator"
+            },
+            "Latency": {
+                definition: "The delay between a user's request and the server's response, measured in milliseconds.",
+                category: "Performance"
+            },
+            "Middleware": {
+                definition: "Software layer that sits between applications and systems, handling requests and responses.",
+                category: "Architecture"
+            },
+            "Monorepo": {
+                definition: "Single repository containing multiple projects or packages, managed together for easier coordination.",
+                category: "Code Organization"
+            },
+            "Native": {
+                definition: "Built-in or first-class support for a feature without requiring additional plugins or configurations.",
+                category: "Features"
+            },
+            "Netlify": {
+                definition: "Platform for deploying and hosting static websites and modern web applications with built-in CI/CD.",
+                category: "Platform"
+            },
+            "Netlify CMS": {
+                definition: "Open-source Git-based content management system designed for static site generators (now Decap CMS).",
+                category: "CMS Platform"
+            },
+            "Netlify Functions": {
+                definition: "Serverless functions hosted on Netlify, powered by AWS Lambda for backend functionality.",
+                category: "Serverless"
+            },
+            "Netlify Identity": {
+                definition: "Built-in user authentication service provided by Netlify for managing user login and access.",
+                category: "Authentication"
+            },
+            "Next.js": {
+                definition: "React-based framework for building web applications with server-side rendering and static generation.",
+                category: "Framework"
+            },
+            "Node.js": {
+                definition: "JavaScript runtime built on Chrome's V8 engine for executing JavaScript code server-side.",
+                category: "Runtime"
+            },
+            "Optimization": {
+                definition: "Process of improving performance, speed, or efficiency of code, assets, or infrastructure.",
+                category: "Performance"
+            },
+            "Plugin": {
+                definition: "Modular extension that adds specific functionality to a platform or application.",
+                category: "Extensions"
+            },
+            "Plugin Ecosystem": {
+                definition: "Collection of third-party plugins and extensions available for extending platform capabilities.",
+                category: "Extensions"
+            },
+            "PR (Pull Request)": {
+                definition: "Proposed code changes in Git that can be reviewed before merging into the main branch.",
+                category: "Version Control"
+            },
+            "Preview Mode": {
+                definition: "Feature allowing developers to preview content changes before publishing to production.",
+                category: "Development"
+            },
+            "Pricing": {
+                definition: "Cost structure and plans for using a service or platform at different tiers.",
+                category: "Business"
+            },
+            "Pro Tier": {
+                definition: "Paid subscription level offering advanced features beyond the free plan.",
+                category: "Pricing"
+            },
+            "React": {
+                definition: "JavaScript library developed by Facebook for building user interfaces with component-based architecture.",
+                category: "Framework"
+            },
+            "Role-based Access": {
+                definition: "Security model where permissions are assigned based on user roles within an organization.",
+                category: "Security"
+            },
+            "Rollback": {
+                definition: "Reverting to a previous version of code or deployment to undo changes.",
+                category: "Deployment"
+            },
+            "Sanity": {
+                definition: "Headless CMS platform with real-time collaboration features and structured content management.",
+                category: "CMS Platform"
+            },
+            "Serverless": {
+                definition: "Cloud computing model where the provider manages server infrastructure, allowing developers to focus on code.",
+                category: "Architecture"
+            },
+            "Serverless Functions": {
+                definition: "Code that runs on-demand without managing servers, triggered by events or HTTP requests.",
+                category: "Serverless"
+            },
+            "SPA (Single Page Application)": {
+                definition: "Web application that dynamically rewrites content without loading entire new pages from the server.",
+                category: "Architecture"
+            },
+            "Spam Filtering": {
+                definition: "Automated detection and prevention of spam submissions in forms or user-generated content.",
+                category: "Security"
+            },
+            "Speed Insights": {
+                definition: "Performance monitoring tools that measure and report website loading times and optimization opportunities.",
+                category: "Monitoring"
+            },
+            "Split Testing": {
+                definition: "Comparing different versions of content or features to determine which performs better (A/B testing).",
+                category: "Testing"
+            },
+            "SSG (Static Site Generator)": {
+                definition: "Tool that generates static HTML files from templates and content at build time.",
+                category: "Build Tool"
+            },
+            "SSR (Server-Side Rendering)": {
+                definition: "Rendering web pages on the server before sending them to the client for faster initial load.",
+                category: "Rendering"
+            },
+            "Static Assets": {
+                definition: "Files that don't change dynamically, such as images, CSS, JavaScript, and fonts.",
+                category: "Web Development"
+            },
+            "Static Sites": {
+                definition: "Websites with fixed content that doesn't change based on user interaction or data queries.",
+                category: "Web Architecture"
+            },
+            "Svelte": {
+                definition: "JavaScript framework that compiles components at build time rather than running in the browser.",
+                category: "Framework"
+            },
+            "Team Collaboration": {
+                definition: "Features and tools that enable multiple developers to work together on projects.",
+                category: "Collaboration"
+            },
+            "Third-party": {
+                definition: "External services or tools not developed by the primary platform provider.",
+                category: "Integration"
+            },
+            "Turborepo": {
+                definition: "High-performance build system for JavaScript and TypeScript monorepos, owned by Vercel.",
+                category: "Build Tool"
+            },
+            "Ultra-low Latency": {
+                definition: "Extremely minimal delay in data transmission, typically under 10 milliseconds.",
+                category: "Performance"
+            },
+            "Unlimited": {
+                definition: "No set cap or restriction on usage within a service tier.",
+                category: "Limits"
+            },
+            "Universal": {
+                definition: "Working across all platforms, frameworks, or environments without specific requirements.",
+                category: "Compatibility"
+            },
+            "Vercel": {
+                definition: "Platform specializing in frontend deployment, created by the team behind Next.js.",
+                category: "Platform"
+            },
+            "Vue": {
+                definition: "Progressive JavaScript framework for building user interfaces and single-page applications.",
+                category: "Framework"
+            },
+            "Web Analytics": {
+                definition: "Collection and analysis of data about website visitors and their behavior.",
+                category: "Monitoring"
+            },
+            "WebP": {
+                definition: "Modern image format that provides superior compression for web images compared to JPEG and PNG.",
+                category: "Image Format"
+            },
+            "Zero-config": {
+                definition: "Software that works immediately without requiring manual configuration or setup.",
+                category: "Developer Experience"
+            }
+        };
+
+        function renderDictionary(terms = dictionary) {
+            const container = document.getElementById('dictionary');
+            const noResults = document.getElementById('noResults');
+            container.innerHTML = '';
+            
+            const grouped = {};
+            Object.entries(terms).forEach(([term, data]) => {
+                const letter = term[0].toUpperCase();
+                if (!grouped[letter]) grouped[letter] = [];
+                grouped[letter].push([term, data]);
+            });
+            
+            if (Object.keys(grouped).length === 0) {
+                container.classList.add('hidden');
+                noResults.classList.remove('hidden');
+                return;
+            }
+            
+            container.classList.remove('hidden');
+            noResults.classList.add('hidden');
+            
+            Object.keys(grouped).sort().forEach(letter => {
+                const section = document.createElement('div');
+                section.className = 'letter-section';
+                section.id = `letter-${letter}`;
+                
+                const header = document.createElement('div');
+                header.className = 'letter-header';
+                header.textContent = letter;
+                section.appendChild(header);
+                
+                grouped[letter].sort((a, b) => a[0].localeCompare(b[0])).forEach(([term, data]) => {
+                    const card = document.createElement('div');
+                    card.className = 'term-card';
+                    card.innerHTML = `
+                        <div class="term-title">${term}</div>
+                        <div class="term-definition">${data.definition}</div>
+                        <span class="term-category">${data.category}</span>
+                    `;
+                    section.appendChild(card);
+                });
+                
+                container.appendChild(section);
+            });
+        }
+        
+        function createAlphabetNav() {
+            const nav = document.getElementById('alphabetNav');
+            const letters = [...new Set(Object.keys(dictionary).map(term => term[0].toUpperCase()))].sort();
+            
+            const allBtn = document.createElement('button');
+            allBtn.textContent = 'ALL';
+            allBtn.className = 'active';
+            allBtn.onclick = () => {
+                renderDictionary();
+                document.querySelectorAll('.alphabet-nav button').forEach(b => b.classList.remove('active'));
+                allBtn.classList.add('active');
+            };
+            nav.appendChild(allBtn);
+            
+            letters.forEach(letter => {
+                const btn = document.createElement('button');
+                btn.textContent = letter;
+                btn.onclick = () => {
+                    document.getElementById(`letter-${letter}`).scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    document.querySelectorAll('.alphabet-nav button').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                };
+                nav.appendChild(btn);
+            });
+        }
+        
+        const searchInput = document.getElementById('searchInput');
+        searchInput.addEventListener('input', (e) => {
+            const search = e.target.value.toLowerCase();
+            if (!search) {
+                renderDictionary();
+                return;
+            }
+            
+            const filtered = Object.fromEntries(
+                Object.entries(dictionary).filter(([term, data]) => 
+                    term.toLowerCase().includes(search) || 
+                    data.definition.toLowerCase().includes(search) ||
+                    data.category.toLowerCase().includes(search)
+                )
+            );
+            
+            renderDictionary(filtered);
+        });
+        
+        renderDictionary();
+        createAlphabetNav();
+    </script>
+</body>
+</html>
